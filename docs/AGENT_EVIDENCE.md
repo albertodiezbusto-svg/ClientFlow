@@ -58,3 +58,14 @@
 - Esta información procede de su **confirmación manual**, no de pruebas ejecutadas directamente por los subagentes ni de un registro automatizado del navegador. Se conserva el veredicto histórico `BLOCKED` de Testing para no atribuirle verificaciones que no hizo.
 - Las comprobaciones corresponden al entorno local; la URL de producción en Vercel y su acceso público siguen pendientes.
 - Tras esta ejecución se inicializó Git en la copia de trabajo local. La ausencia de `.git` que consta en la sección original describe correctamente el estado *en el momento de la ejecución de Codex*.
+
+
+## Ampliación posterior — publicación y validación manual en producción
+
+- **Fecha de comunicación:** 2026-12-01.
+- **Repositorio público:** https://github.com/albertodiezbusto-svg/ClientFlow
+- **Despliegue de producción:** https://client-flow-six-rouge.vercel.app/
+- **Verificaciones manuales confirmadas por el propietario:** acceso a producción desde incógnito sin pantalla de inicio de sesión de Vercel; carga correcta; creación de proyectos; persistencia tras actualizar; cambio de estado; borrado; búsqueda y filtros; descarga CSV.
+- **Prueba de separación entre sesiones:** se creó un proyecto con identificador reconocible en una ventana normal y se constató que no aparecía en otra sesión de incógnito; también se comprobó el caso inverso. Los tres proyectos de ejemplo aparecen por defecto en nuevas sesiones, por lo que su presencia en ambas no significa que compartan registros.
+- **Validación automatizada adicional en el entorno local:** `npm run check` con tipos correctos, 9/9 pruebas superadas y compilación de producción correcta, según la salida de terminal aportada por el propietario.
+- **Límites de esta ampliación:** son resultados comunicados y observados por el propietario, no pruebas que ejecutasen los subagentes. No consta prueba específica del diseño en móvil, ni configuración confirmada de CAPTCHA/rate limiting, ni auditoría de seguridad independiente. El estado histórico `BLOCKED` de Testing **no se modifica retrospectivamente**.

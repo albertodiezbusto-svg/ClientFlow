@@ -1,79 +1,31 @@
-# ClientFlow — gestión de proyectos con agentes de IA
+# ClientFlow — guía rápida para la revisión
 
-ClientFlow es una aplicación de demostración desarrollada con **Next.js, TypeScript y Supabase** para gestionar proyectos de clientes. Se ha preparado como prueba técnica de Speed Paradigm con un flujo de trabajo de **Orquestador → Develop → Testing** ejecutado mediante Codex.
+Este repositorio **sí contiene la aplicación ClientFlow completa**, sus configuraciones de agentes, las pruebas y la documentación de la ejecución. El archivo proviene de la unión de una base de Next.js y un kit de instrucciones de agentes; esta guía describe el **proyecto final**, no la instalación del kit original.
 
-## Funcionalidades
+## Qué revisar primero
 
-- Crear y eliminar proyectos con validación de nombre, cliente y presupuesto.
-- Consultar el listado, cambiar el estado de cada proyecto y seguir sus métricas.
-- Buscar por proyecto o cliente y filtrar por estado.
-- Exportar a CSV **los proyectos visibles conforme a la búsqueda y al filtro activos**.
-- Persistencia con Supabase PostgreSQL; autenticación anónima y políticas de seguridad a nivel de fila (**RLS**) para separar los datos de las sesiones.
-- Tres proyectos de ejemplo al crear una sesión de demostración nueva.
+1. `README.md`: funcionalidades, instalación, configuración de Supabase y pasos de despliegue.
+2. `AGENTS.md`: las reglas del Orquestador de Codex.
+3. `.codex/agents/develop.toml` y `.codex/agents/testing.toml`: configuración de los dos subagentes.
+4. `agents/develop.md` y `agents/testing.md`: directrices de programación y calidad.
+5. `docs/AGENT_EVIDENCE.md`: resumen honesto del ciclo **real** realizado con Codex.
+6. `src/lib/deals.ts` y `tests/deals.test.mjs`: exportación CSV y pruebas automatizadas.
+7. `supabase/schema.sql`: RLS y operaciones permitidas por propietario de cada fila.
 
-La aplicación no pide usuario ni contraseña: Supabase crea una sesión anónima distinta para cada visitante. Es una **demo**, no un CRM preparado para gestionar datos empresariales reales.
+## Qué hizo cada agente
 
-## Tecnologías
+- **Orquestador:** delegó criterios a Testing, implementación a Develop y revisión independiente a Testing.
+- **Develop:** incorporó la exportación CSV en el dashboard y sus pruebas.
+- **Testing:** revisó la implementación y ejecutó las comprobaciones disponibles; no comunicó defectos de código que exigiesen una corrección. La validación integral se mantuvo inicialmente `BLOCKED` por la imposibilidad de probar navegador/Supabase en aquella sesión.
 
-Next.js App Router · React · TypeScript · Supabase Auth/PostgreSQL/RLS · CSS · Node.js test runner · Codex (agentes) · Vercel (despliegue previsto).
+Las instrucciones alternativas de Claude Code (`CLAUDE.md`, `.claude/agents/`) están disponibles, pero el ciclo documentado se ejecutó con **Codex**.
 
-## Requisitos e instalación local
+## Enlaces y estado de la entrega
 
-1. Utiliza Node.js 22 o una versión compatible con Next.js 16.
-2. Instala las dependencias con `npm ci` (o `npm install` si estás actualizando las dependencias).
-3. Crea un proyecto gratuito de Supabase y habilita **Authentication → Providers → Anonymous sign-ins**.
-4. Ejecuta una sola vez `supabase/schema.sql` en el SQL Editor de tu proyecto. El archivo establece la tabla `deals` y sus políticas RLS; la creación de políticas no está preparada para repetirse sin comprobar primero si existen.
-5. Copia `.env.example` a `.env.local` y completa la URL y la **clave pública** de Supabase. Nunca uses una clave `service_role` o `sb_secret_` en el navegador.
-6. Inicia el servidor:
+- **Aplicación en producción:** https://client-flow-six-rouge.vercel.app/
+- **Repositorio GitHub:** https://github.com/albertodiezbusto-svg/ClientFlow
+- **Acceso a la demo:** sin credenciales; autenticación anónima mediante Supabase.
+- **Verificación manual en producción (2026-12-01):** el propietario confirmó acceso público en incógnito, persistencia, creación, cambios de estado, borrado, filtros, búsqueda, exportación CSV y aislamiento entre dos sesiones.
+- **Pendiente del proceso de selección:** responder las preguntas del formulario de Speed Paradigm y enviar los enlaces.
 
-```powershell
-npm ci
-Copy-Item .env.example .env.local
-# Edita .env.local con tus valores públicos de Supabase.
-npm run dev
-```
-
-Abre `http://localhost:3000`.
-
-## Pruebas
-
-```powershell
-npm test            # Reglas de negocio y exportación CSV
-npm run typecheck   # Comprobación TypeScript
-npm run build       # Compilación de producción
-npm run check       # Las tres anteriores
-```
-
-El ciclo realizado por Codex documenta **9 pruebas automatizadas superadas, comprobación de tipos correcta y build correcto** en el entorno original. El informe conserva las limitaciones de las pruebas que Codex no pudo realizar en el navegador.
-
-## Arquitectura de agentes y evidencia
-
-**Flujo que se ejecutó con Codex:**
-
-1. `AGENTS.md`: instrucciones del **Orquestador**.
-2. `.codex/config.toml` y `.codex/agents/testing.toml`: registro del subagente **Testing**, encargado de definir los criterios de aceptación antes del desarrollo.
-3. `.codex/agents/develop.toml`: registro del subagente **Develop**, encargado de implementar la exportación CSV y sus pruebas.
-4. `agents/testing.md` y `agents/develop.md`: directrices específicas, con criterios de calidad obligatorios.
-5. **Testing** revisó independientemente el resultado. No detectó fallos que requiriesen otra iteración de Develop; las comprobaciones que requerían navegador y Supabase quedaron inicialmente marcadas **BLOCKED**.
-
-**Informe de la ejecución:** [`docs/AGENT_EVIDENCE.md`](docs/AGENT_EVIDENCE.md).  
-**Contrato de calidad:** [`docs/TESTING_CRITERIA.md`](docs/TESTING_CRITERIA.md).
-
-`CLAUDE.md` y `.claude/agents/` incluyen además una configuración **alternativa para Claude Code**. Esos archivos son instrucciones, **no evidencia de que se haya ejecutado un ciclo con Claude Code**. `docs/AGENT_LOG.md` remite al registro real de Codex.
-
-## Publicación
-
-1. Sube el repositorio a GitHub **sin** `.env.local`, credenciales privadas ni enlaces personales de entrega.
-2. Importa el repositorio en Vercel; configura `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` como variables del entorno de producción.
-3. Comprueba en Vercel que el dominio de **producción** sea público y que `Deployment Protection / Vercel Authentication` no exija iniciar sesión.
-4. Abre el dominio en incógnito, sin sesión en Vercel; verifica creación, cambios, borrado, persistencia, filtros y CSV.
-5. Verifica aislamiento usando dos sesiones de navegador distintas (no dos ventanas privadas que compartan la misma sesión).
-
-**Estado a 1 de diciembre de 2026:** funcionamiento local y comprobaciones manuales comunicadas por el propietario; GitHub público y despliegue de producción pendientes al preparar este repositorio. Actualiza esta línea y añade la URL cuando se publique.
-
-## Limitaciones
-
-- Las sesiones anónimas dependen de la sesión local del navegador: si se pierde o se borra, no hay un proceso de recuperación de proyectos.
-- Las políticas RLS se definen en `supabase/schema.sql`, pero su verificación estática no sustituye una prueba conectada de aislamiento entre sesiones.
-- Un despliegue público con registro anónimo puede consumir la cuota gratuita de Supabase o recibir abuso; conviene revisar CAPTCHA, límites y métricas de uso.
-- La edición de un proyecto existente se limita al **estado**; presupuesto, nombre, cliente y prioridad se establecen al crearlo.
+Las pruebas manuales en producción son posteriores al ciclo de Codex y no se atribuyen a los subagentes.
